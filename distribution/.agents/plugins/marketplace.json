@@ -1,0 +1,20 @@
+{
+  "name": "layer2rig-local",
+  "interface": {
+    "displayName": "Layer2rig Local"
+  },
+  "plugins": [
+    {
+      "name": "layer2rig-lab",
+      "source": {
+        "source": "local",
+        "path": "./plugins/layer2rig-lab"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

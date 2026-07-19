@@ -1,0 +1,4 @@
+interface:
+  display_name: "Layer2Rig Safe Workflow"
+  short_description: "Safely inspect, preview, and extend Cubism rigs"
+  default_prompt: "Use $layer2rig-safe-workflow to inspect this Cubism model safely and propose the next bounded rig step."

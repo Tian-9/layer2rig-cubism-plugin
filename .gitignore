@@ -1,0 +1,21 @@
+# macOS and Python noise
+.DS_Store
+__pycache__/
+*.py[cod]
+
+# Local Cubism authorization and runtime state
+.local/
+*.token
+*token*.json
+
+# Licensed or sample-derived assets never belong in this public repository
+*.psd
+*.cmo3
+*.moc3
+*.can3
+*.model3.json
+artifacts/
+
+# Local build outputs
+*.pptx.inspect.ndjson
+*.zip

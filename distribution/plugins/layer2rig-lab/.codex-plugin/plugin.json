@@ -1,0 +1,33 @@
+{
+  "name": "layer2rig-lab",
+  "version": "0.1.0",
+  "description": "Inspect, preview, and extend Live2D Cubism rigs with frozen-baseline guards and human checkpoints.",
+  "author": {
+    "name": "Layer2Rig Lab"
+  },
+  "keywords": [
+    "live2d",
+    "cubism",
+    "rigging",
+    "layer2rig",
+    "safety"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Layer2Rig Lab",
+    "shortDescription": "Safe, reversible Cubism rig workflows",
+    "longDescription": "Layer2Rig Lab combines a local Cubism bridge with a guarded workflow for read-only inspection, bounded parameter previews, rollback-capable model edits, and evidence-backed human review.",
+    "developerName": "Layer2Rig Lab",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Inspect my current Cubism model without changing it.",
+      "Preview one authored parameter endpoint and restore it safely.",
+      "Propose a bounded rig experiment on a new working copy."
+    ]
+  }
+}

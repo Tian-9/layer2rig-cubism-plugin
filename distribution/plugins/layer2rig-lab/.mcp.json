@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "layer2rig-cubism": {
+      "command": "python3",
+      "args": [
+        "scripts/server.py"
+      ],
+      "cwd": ".",
+      "env": {
+        "CUBISM_HOST": "127.0.0.1",
+        "CUBISM_PORT": "22033"
+      }
+    }
+  }
+}
