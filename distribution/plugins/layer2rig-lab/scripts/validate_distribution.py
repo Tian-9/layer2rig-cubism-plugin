@@ -8,9 +8,16 @@ import sys
 
 
 FORBIDDEN_DIRS = {".local", "__pycache__", "artifacts"}
-FORBIDDEN_NAMES = {".DS_Store", "token", "token.json", "cubism-token.txt"}
+FORBIDDEN_NAMES = {
+    ".ds_store",
+    "token",
+    "token.json",
+    "cubism-token.json",
+    "cubism-token.txt",
+}
 FORBIDDEN_SUFFIXES = {".cmo3", ".moc3", ".can3", ".psd", ".pyc"}
 TEXT_SUFFIXES = {".json", ".md", ".py", ".yaml", ".yml", ".toml"}
+SENSITIVE_JSON_KEYS = {"token", "access_token", "refresh_token"}
 REQUIRED_PATHS = {
     ".codex-plugin/plugin.json",
     ".mcp.json",
@@ -21,6 +28,18 @@ REQUIRED_PATHS = {
     "skills/layer2rig-safe-workflow/references/safety-contract.md",
     "skills/layer2rig-safe-workflow/scripts/verify_frozen_model.py",
 }
+
+
+def contains_sensitive_json_key(value):
+    if isinstance(value, dict):
+        return any(
+            str(key).casefold() in SENSITIVE_JSON_KEYS
+            or contains_sensitive_json_key(item)
+            for key, item in value.items()
+        )
+    if isinstance(value, list):
+        return any(contains_sensitive_json_key(item) for item in value)
+    return False
 
 
 def parse_args():
@@ -54,7 +73,7 @@ def main():
             issues.append(f"forbidden directory content: {relative}")
         if not path.is_file():
             continue
-        if path.name in FORBIDDEN_NAMES:
+        if path.name.casefold() in FORBIDDEN_NAMES:
             issues.append(f"forbidden file: {relative}")
         if path.suffix.lower() in FORBIDDEN_SUFFIXES:
             issues.append(f"forbidden file type: {relative}")
@@ -70,6 +89,14 @@ def main():
                 issues.append(f"user-specific absolute path: {relative}")
             if todo_marker in text:
                 issues.append(f"unfinished placeholder: {relative}")
+            if path.suffix.lower() == ".json":
+                try:
+                    parsed_json = json.loads(text)
+                except json.JSONDecodeError:
+                    pass
+                else:
+                    if contains_sensitive_json_key(parsed_json):
+                        issues.append(f"authorization token content: {relative}")
 
     manifest_path = root / ".codex-plugin" / "plugin.json"
     if manifest_path.is_file():

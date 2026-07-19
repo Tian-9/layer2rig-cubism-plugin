@@ -24,6 +24,14 @@ TOKEN_FILE = pathlib.Path(
     )
 ).expanduser()
 PLUGIN_NAME = "Layer2Rig Lab"
+APPROVAL_METHODS = {
+    "GetIsApproval",
+    "GetIsEditApproval",
+}
+SUPPORTED_MCP_PROTOCOL_VERSIONS = (
+    "2025-11-25",
+    "2025-06-18",
+)
 
 READ_METHODS = [
     "GetAPIVersion",
@@ -270,36 +278,62 @@ class CubismClient:
             self._save_token(token)
         self.registered = True
 
-    def _ensure(self, edit=False):
+    def _ensure_connected(self):
         if not self.registered or self.ws.sock is None:
             self._connect_and_register()
+
+    def _ensure(self, edit=False):
+        self._ensure_connected()
         method = "GetIsEditApproval" if edit else "GetIsApproval"
         result = self._send_and_receive(method, {})
         approved = result.get("Type") == "Response" and result.get("Data", {}).get("Result") is True
         if not approved:
-            permission = "编辑" if edit else "权限"
+            permission = "Edit（编辑）" if edit else "Allow（允许）"
             raise PermissionError(
-                f"请在 Cubism 的“外部应用程序集成的设置”中勾选 Codex Cubism Bridge 的“{permission}”复选框。"
+                f"请在 Cubism 的“外部应用程序集成的设置”中为“{PLUGIN_NAME}”勾选“{permission}”。"
             )
+
+    def _check_response(self, method, response):
+        if not isinstance(response, dict):
+            raise RuntimeError(f"Cubism {method} returned a non-object response")
+        response_type = response.get("Type")
+        data = response.get("Data")
+        data = data if isinstance(data, dict) else {}
+        if response_type == "Error":
+            error_type = data.get("ErrorType", "UnknownError")
+            raise RuntimeError(f"Cubism {method} failed: {error_type}")
+        if response_type != "Response":
+            raise RuntimeError(
+                f"Cubism {method} returned an unexpected response type: {response_type!r}"
+            )
+        if method not in APPROVAL_METHODS and data.get("Result") is False:
+            raise RuntimeError(f"Cubism {method} reported Result=false")
 
     def call(self, method, data, version=None, edit=False):
         with self.lock:
-            for attempt in range(2):
+            attempt_count = 1 if edit else 2
+            for attempt in range(attempt_count):
                 try:
                     self._ensure(edit=edit)
                     response = self._send_and_receive(method, data, version=version)
+                    self._check_response(method, response)
                     return redact(response)
-                except (ConnectionError, OSError, socket.timeout):
+                except (ConnectionError, OSError, socket.timeout) as exc:
                     self.ws.close()
                     self.registered = False
-                    if attempt:
+                    if edit:
+                        raise RuntimeError(
+                            "Cubism edit connection failed; the operation outcome may be "
+                            "unknown, so the bridge did not retry it"
+                        ) from exc
+                    if attempt + 1 == attempt_count:
                         raise
             raise RuntimeError("Cubism connection failed")
 
     def status(self):
         with self.lock:
             try:
-                self._ensure(edit=False)
+                self._ensure_connected()
                 normal = self._send_and_receive("GetIsApproval", {})
                 edit = self._send_and_receive("GetIsEditApproval", {})
                 return {
@@ -510,17 +544,45 @@ def response(request_id, result=None, error=None):
     sys.stdout.flush()
 
 
+def negotiate_mcp_protocol_version(requested):
+    if requested in SUPPORTED_MCP_PROTOCOL_VERSIONS:
+        return requested
+    return SUPPORTED_MCP_PROTOCOL_VERSIONS[0]
+
+
 def handle(message):
     method = message.get("method")
     request_id = message.get("id")
     if request_id is None:
         return
     if method == "initialize":
-        params = message.get("params") or {}
+        params = message.get("params")
+        if not isinstance(params, dict):
+            response(
+                request_id,
+                error={
+                    "code": -32602,
+                    "message": "initialize params must be an object",
+                },
+            )
+            return
+        requested_version = params.get("protocolVersion")
+        if not isinstance(requested_version, str) or not requested_version:
+            response(
+                request_id,
+                error={
+                    "code": -32602,
+                    "message": "initialize requires a non-empty protocolVersion",
+                    "data": {
+                        "supported": list(SUPPORTED_MCP_PROTOCOL_VERSIONS),
+                    },
+                },
+            )
+            return
         response(
             request_id,
             {
-                "protocolVersion": params.get("protocolVersion", "2025-06-18"),
+                "protocolVersion": negotiate_mcp_protocol_version(requested_version),
                 "capabilities": {"tools": {"listChanged": False}},
                 "serverInfo": {"name": "layer2rig-cubism", "version": "0.1.0"},
                 "instructions": (
