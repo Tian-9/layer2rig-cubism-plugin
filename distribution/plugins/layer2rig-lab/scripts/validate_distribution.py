@@ -14,8 +14,12 @@ TEXT_SUFFIXES = {".json", ".md", ".py", ".yaml", ".yml", ".toml"}
 REQUIRED_PATHS = {
     ".codex-plugin/plugin.json",
     ".mcp.json",
+    "requirements-psd.txt",
+    "scripts/create_uncompressed_multi_layer_psd.py",
     "scripts/server.py",
+    "scripts/test_psd_writers.py",
     "scripts/test_server.py",
+    "scripts/write_single_layer_psd.py",
     "skills/layer2rig-safe-workflow/SKILL.md",
     "skills/layer2rig-safe-workflow/agents/openai.yaml",
     "skills/layer2rig-safe-workflow/references/safety-contract.md",

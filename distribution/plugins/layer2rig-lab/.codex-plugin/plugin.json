@@ -1,7 +1,7 @@
 {
   "name": "layer2rig-lab",
-  "version": "0.1.0",
-  "description": "Inspect, preview, and extend Live2D Cubism rigs with frozen-baseline guards and human checkpoints.",
+  "version": "0.2.0",
+  "description": "Package Cubism-safe PSDs and inspect, preview, or extend Live2D rigs with frozen-baseline guards and human checkpoints.",
   "author": {
     "name": "Layer2Rig Lab"
   },
@@ -10,14 +10,15 @@
     "cubism",
     "rigging",
     "layer2rig",
-    "safety"
+    "safety",
+    "psd"
   ],
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Layer2Rig Lab",
-    "shortDescription": "Safe, reversible Cubism rig workflows",
-    "longDescription": "Layer2Rig Lab combines a local Cubism bridge with a guarded workflow for read-only inspection, bounded parameter previews, rollback-capable model edits, and evidence-backed human review.",
+    "shortDescription": "Safe Cubism rig and PSD packaging workflows",
+    "longDescription": "Layer2Rig Lab combines deterministic Cubism-compatible PSD packaging with a local Cubism bridge and guarded workflows for read-only inspection, bounded parameter previews, rollback-capable model edits, and evidence-backed human review.",
     "developerName": "Layer2Rig Lab",
     "category": "Productivity",
     "capabilities": [
@@ -26,6 +27,7 @@
     ],
     "defaultPrompt": [
       "Inspect my current Cubism model without changing it.",
+      "Package approved full-canvas RGBA layers as a Cubism-safe PSD.",
       "Preview one authored parameter endpoint and restore it safely.",
       "Propose a bounded rig experiment on a new working copy."
     ]

@@ -5,8 +5,8 @@ layer/part plan and turns it into small, inspectable Cubism rig operations.
 
 This repository contains the portable Cubism side of the Layer2Rig Lab Build
 Week project: a local Codex marketplace, a Cubism Bridge MCP server, a safety
-workflow skill, and standard-library tests. It is deliberately **not** a
-one-click Live2D rigger.
+workflow skill, and a narrow pre-import PSD compatibility packager. It is
+deliberately **not** a one-click Live2D rigger.
 
 ## What it does
 
@@ -17,18 +17,23 @@ one-click Live2D rigger.
 - allow scoped Cubism edits only through the documented bridge surface;
 - guide a human-in-the-loop workflow: validate identity, use a cancelable
   probe, read results back, request visual review, then hand saving to a human;
+- package one or more approved full-canvas RGBA PNG layers as deterministic,
+  uncompressed PSDs with the metadata Cubism 5.4 Alpha expects;
+- reopen generated PSDs, verify their structure and pixels, and emit a JSON
+  validation report before a human imports anything;
 - package the workflow as a local Codex plugin with distribution-safety checks.
 
-## Why this repository is Cubism-only
+## Scope boundary
 
 The wider research experiment began with layered character art, but this
-hackathon repository intentionally contains only the portable, working Cubism
-implementation. Photoshop layer inspection was an input to the research, not
-the product code being submitted here. The plugin begins from an approved
-semantic plan and protects the Cubism-side operations that follow.
+hackathon repository contains only portable workflow code. Photoshop layer
+inspection and creative image decomposition were inputs to the research, not
+product automation being submitted here. The PSD utilities package already
+approved transparent layers; they do not decide how artwork should be cut,
+control Photoshop, or import anything into Cubism.
 
-No Photoshop scripts, PSDs, `.cmo3` files, tokens, sample screenshots, or raw
-reports with local paths are included.
+No Photoshop automation, generated PSDs, `.cmo3` files, tokens, sample
+screenshots, or raw reports with local paths are included.
 
 ## Tested workflow
 
@@ -58,6 +63,21 @@ python3 -B distribution/plugins/layer2rig-lab/scripts/validate_distribution.py \
 
 Expected result: both commands pass. The second command also rejects tokens,
 sample model assets, local paths, `.DS_Store`, and unfinished placeholders.
+
+The optional PSD regression suite requires NumPy and Pillow:
+
+```bash
+python3 -m pip install \
+  -r distribution/plugins/layer2rig-lab/requirements-psd.txt
+python3 -B \
+  distribution/plugins/layer2rig-lab/scripts/test_psd_writers.py
+```
+
+It generates only temporary fixtures and checks single-layer and multi-layer
+output, Unicode layer names, deterministic bytes, the 72 ppi `ResolutionInfo`
+record, exact pixels, overwrite refusal, and plan path containment. See
+[Cubism-safe PSD packaging](docs/CUBISM_SAFE_PSD.md) for the plain-language
+compatibility explanation and usage.
 
 ## Install locally in Codex
 

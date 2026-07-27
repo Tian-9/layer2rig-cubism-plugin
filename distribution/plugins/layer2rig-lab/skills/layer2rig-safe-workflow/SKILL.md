@@ -1,6 +1,6 @@
 ---
 name: layer2rig-safe-workflow
-description: Safely inspect, preview, validate, and extend layered Live2D Cubism rigs through Cubism Bridge. Use when Codex resumes a Layer2Rig Lab project, handles a frozen .cmo3 baseline, audits Cubism document/model identity, previews authored parameter values, scopes a rollback-capable Deformer or parameter experiment, validates a human save, or prepares publishable Layer2Rig evidence without distributing licensed sample assets.
+description: Safely package approved RGBA layers for Cubism, inspect, preview, validate, and extend layered Live2D Cubism rigs through Cubism Bridge. Use when Codex packages a single-layer or multi-layer Cubism-safe PSD, resumes a Layer2Rig Lab project, handles a frozen .cmo3 baseline, audits Cubism document/model identity, previews authored parameter values, scopes a rollback-capable Deformer or parameter experiment, validates a human save, or prepares publishable Layer2Rig evidence without distributing licensed sample assets.
 ---
 
 # Layer2Rig Safe Workflow
@@ -13,6 +13,9 @@ and keep creative judgment and document lifecycle actions with the human.
 
 Choose exactly one action class before calling a Cubism tool:
 
+- **Package**: turn already-approved, full-canvas RGBA PNG layers into a
+  validated PSD. This is an offline file operation; do not call a Cubism tool
+  or make creative segmentation decisions.
 - **Inspect**: read connection, permissions, identity, parameters, objects, or
   hierarchy. Do not move a preview value.
 - **Preview**: temporarily display an already-authored parameter state. Do not
@@ -22,6 +25,43 @@ Choose exactly one action class before calling a Cubism tool:
   pivot, accept licensing, or judge the visible result.
 
 Do not silently expand an inspection into a preview or an edit.
+
+## Package approved layers
+
+Use the PSD writers only when the layer artwork, names, order, canvas, and
+coordinates are already approved. The scripts do not segment artwork or judge
+whether the parts will deform well.
+
+For one full-canvas RGBA PNG:
+
+```bash
+python3 -B scripts/write_single_layer_psd.py \
+  --input ./parts/MouthInside.png \
+  --output ./build/MouthInside.psd \
+  --layer-name MouthInside \
+  --report ./build/MouthInside.validation.json
+```
+
+For multiple equal-size, full-canvas RGBA PNGs, create a schema-version-1 JSON
+plan with `canvas`, ordered `layers`, and `outputPsd`, then run:
+
+```bash
+python3 -B scripts/create_uncompressed_multi_layer_psd.py \
+  --plan ./mouth-parts.plan.json \
+  --report ./build/MouthParts.validation.json
+```
+
+Both writers must:
+
+- refuse to overwrite an existing PSD or report;
+- include the standard 72 ppi `ResolutionInfo` record used to avoid the Cubism
+  5.4 Alpha empty-resource parser failure;
+- store layer and composite channels uncompressed;
+- reopen the result, prove exact pixels and layer names, and emit `PASS`;
+- leave Cubism import, visible review, and model saving to the human.
+
+Treat a missing or failed report as a failed package. A passing report is a
+preflight result, not proof that every Cubism build will accept the artifact.
 
 ## Restore project state
 
@@ -112,8 +152,8 @@ scripts, redacted reports, and method documentation only when their licenses
 and privacy boundaries allow publication.
 
 Do not claim production-ready rigging, automatic creative judgment, PSD import
-automation, mesh authoring, or document-save automation unless independently
-implemented and validated.
+automation, mesh authoring, or document-save automation. PSD packaging and
+preflight validation are implemented; Cubism import is still human-owned.
 
 ## Report the outcome
 
